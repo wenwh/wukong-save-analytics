@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>Assets/WukongJournal.ico</ApplicationIcon>
+    <AppHostRelativeDotNet>runtime</AppHostRelativeDotNet>
+    <AppHostDotNetSearch>AppRelative;Global</AppHostDotNetSearch>
+  </PropertyGroup>
+  <ItemGroup><Resource Include="Assets/Pilgrimage.png"/><ProjectReference Include="../Wukong.Analytics.csproj" /></ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets/WukongJournal.ico" />
+    <EmbeddedResource Include="../CHANGELOG.md" LogicalName="Wukong.Desktop.CHANGELOG.md" />
+    <InternalsVisibleTo Include="DesktopSmoke" />
+  </ItemGroup>
+</Project>
+

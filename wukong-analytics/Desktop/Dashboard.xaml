@@ -1,0 +1,96 @@
+<Window x:Class="Wukong.Desktop.Dashboard"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Wukong.Desktop"
+ Title="悟空手记 · 个人存档" Width="1170" Height="850" MinWidth="850" MinHeight="550" WindowStartupLocation="CenterScreen"
+ WindowState="Maximized" Icon="/Wukong.Desktop;component/Assets/WukongJournal.ico"
+ UseLayoutRounding="True" Background="{StaticResource Paper}" Foreground="{StaticResource Ink}" FontSize="14" FontFamily="Microsoft YaHei UI, Segoe UI">
+ <Window.Resources>
+  <BooleanToVisibilityConverter x:Key="Show"/>
+  <Style x:Key="NavTab" TargetType="RadioButton">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#B7ACA0"/><Setter Property="Padding" Value="16,9"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton"><Border x:Name="Edge" Padding="{TemplateBinding Padding}" BorderThickness="0,0,0,2" BorderBrush="Transparent" Background="Transparent"><ContentPresenter/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="#F4E5C9"/><Setter Property="FontWeight" Value="Bold"/><Setter TargetName="Edge" Property="BorderBrush" Value="#CEAF78"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="Background" Value="#342D29"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Edge" Property="Background" Value="#332C24"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid Background="{StaticResource Paper}">
+  <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition Height="50"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Border Background="#191615" BorderThickness="0,0,0,1" BorderBrush="#9C8259" Padding="24,0">
+   <DockPanel LastChildFill="False">
+    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+     <Border Background="#96392A" BorderBrush="#C37C58" BorderThickness="1" Padding="4,1"><TextBlock Text="悟" FontFamily="KaiTi" Foreground="#FFF0C9" FontSize="26"/></Border>
+     <TextBlock Text="悟空手记" FontFamily="KaiTi" FontWeight="Bold" FontSize="23" Foreground="#F6E8C7" Margin="11,0,14,0" VerticalAlignment="Center"/>
+     <Button x:Name="VersionButton" Click="ShowReleaseNotes" ToolTip="查看版本变更" AutomationProperties.HelpText="打开更新记录"
+             VerticalAlignment="Center" Margin="0,0,14,0" Padding="9,4" FontSize="12"
+             Foreground="#EBD3A4" Background="#30271E" BorderBrush="#705737"/>
+     <Border Background="#625846" Width="1" Height="16"/><TextBlock Text="WeGame 个人存档" FontSize="12" Foreground="#D7CBB6" VerticalAlignment="Center" Margin="12,0,0,0"/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+     <Ellipse x:Name="StatusLight" Width="7" Height="7" Fill="#A1A595"/><TextBlock x:Name="WatchStatus" Margin="6,0,14,0" Foreground="#D8D1BB" VerticalAlignment="Center" FontSize="12" Text="监听已关闭"/>
+     <Button x:Name="ChooseButton" Click="ChooseDirectory" Content="选择目录" Padding="10,6" Foreground="#E6DBC5" Background="#292A25" BorderBrush="#635A48"/>
+     <Button x:Name="ScanButton" Click="ScanNow" Content="立即扫描" Padding="10,6" Margin="6,0" Foreground="#E6DBC5" Background="#292A25" BorderBrush="#635A48"/>
+     <Button x:Name="WatchButton" Click="ToggleWatch" Content="开启监听" Padding="13,6" Background="#923E2A" BorderBrush="#B36546" Foreground="White"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Border Grid.Row="1" Background="#211D1C" BorderBrush="#37302B" BorderThickness="0,0,0,1" Padding="26,0">
+   <DockPanel MaxWidth="1110">
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+     <TextBlock Text="当前存档" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+     <ComboBox x:Name="Slots" Width="284" SelectionChanged="SelectSlot" AutomationProperties.Name="角色存档列表">
+      <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding SelectionLabel}" ToolTip="{Binding Detail}"/></DataTemplate></ComboBox.ItemTemplate>
+     </ComboBox>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+     <RadioButton x:Name="OverviewTab" Style="{StaticResource NavTab}" GroupName="Page" Content="存档总览" IsChecked="True" Checked="SwitchPage"/>
+     <RadioButton x:Name="ChallengesTab" Style="{StaticResource NavTab}" GroupName="Page" Content="复战 / 连战" Checked="SwitchPage"/>
+     <RadioButton x:Name="InventoryTab" Style="{StaticResource NavTab}" GroupName="Page" Content="行囊与修行" Checked="SwitchPage"/>
+     <RadioButton x:Name="TrendTab" Style="{StaticResource NavTab}" GroupName="Page" Content="成长趋势" Checked="SwitchPage"/>
+     <RadioButton x:Name="HistoryTab" Style="{StaticResource NavTab}" GroupName="Page" Content="保存记录" Checked="SwitchPage"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Border x:Name="CurrentSaveLocation" Grid.Row="2" Background="#211D1C" BorderBrush="#37302B" BorderThickness="0,0,0,1"
+          Padding="26,7" Visibility="Collapsed">
+   <DockPanel MaxWidth="1110">
+    <TextBlock Text="存档文件目录" Style="{StaticResource Caption}" Margin="0,0,12,0"/>
+    <TextBox x:Name="CurrentSaveDirectory" IsReadOnly="True" Background="Transparent" Foreground="{StaticResource Ink}"
+             BorderThickness="0" Padding="0" FontSize="12" TextWrapping="Wrap" AutomationProperties.Name="当前存档文件目录"/>
+   </DockPanel>
+  </Border>
+  <ScrollViewer x:Name="PageScroll" Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <Grid Margin="30,20,30,24" MaxWidth="1090">
+    <StackPanel Visibility="{Binding IsChecked, ElementName=OverviewTab, Converter={StaticResource Show}}">
+     <Button x:Name="ExportOverviewButton" Content="导出图片" Click="ExportOverview" IsEnabled="False"
+             HorizontalAlignment="Right" Padding="12,6" Margin="0,0,0,10" ToolTip="将当前存档总览保存为 PNG"/>
+     <local:ArchiveReport x:Name="Report"/>
+    </StackPanel>
+    <local:ChallengeReport x:Name="Challenges" Visibility="{Binding IsChecked, ElementName=ChallengesTab, Converter={StaticResource Show}}"/>
+    <StackPanel Visibility="{Binding IsChecked, ElementName=InventoryTab, Converter={StaticResource Show}}">
+     <TextBlock Text="角色修行" Style="{StaticResource Heading}" Margin="0,0,0,10"/>
+     <UniformGrid Columns="3" Margin="0,0,0,16">
+      <Border Style="{StaticResource StatCell}"><StackPanel><TextBlock Text="本级经验" Style="{StaticResource StatLabel}"/><TextBlock x:Name="Xp" Style="{StaticResource HeroNumber}"/></StackPanel></Border>
+      <Border Style="{StaticResource StatCell}"><StackPanel><TextBlock Text="累计经验" Style="{StaticResource StatLabel}"/><TextBlock x:Name="TotalXp" Style="{StaticResource HeroNumber}"/></StackPanel></Border>
+      <Border Style="{StaticResource StatCell}"><StackPanel><TextBlock Text="未分配灵光点" Style="{StaticResource StatLabel}"/><TextBlock x:Name="Sparks" Style="{StaticResource HeroNumber}"/></StackPanel></Border>
+     </UniformGrid>
+     <local:DetailPanel x:Name="ExtraStats"/>
+    </StackPanel>    <Border Style="{StaticResource Card}" Visibility="{Binding IsChecked, ElementName=TrendTab, Converter={StaticResource Show}}"><StackPanel>
+     <DockPanel><ComboBox x:Name="Metric" SelectedIndex="0" DockPanel.Dock="Right" Width="110" SelectionChanged="SelectMetric" AutomationProperties.Name="趋势指标"><ComboBoxItem Content="等级"/><ComboBoxItem Content="灵蕴"/><ComboBoxItem Content="累计经验"/><ComboBoxItem Content="游玩时长"/></ComboBox><TextBlock Text="成长趋势" Style="{StaticResource Heading}"/></DockPanel>
+     <local:TrendChart x:Name="Chart" Height="177" Margin="0,14,0,0"/><TextBlock x:Name="ChartNote" Style="{StaticResource Caption}"/>
+    </StackPanel></Border>
+    <Border Style="{StaticResource Card}" Visibility="{Binding IsChecked, ElementName=HistoryTab, Converter={StaticResource Show}}"><StackPanel>
+     <DockPanel><TextBlock x:Name="Count" DockPanel.Dock="Right" Style="{StaticResource Caption}" VerticalAlignment="Center"/><TextBlock Text="保存记录" Style="{StaticResource Heading}"/></DockPanel>
+     <UniformGrid Columns="5" Background="#39312B" Margin="0,12,0,0"><UniformGrid.Resources><Style TargetType="TextBlock"><Setter Property="Padding" Value="5,7"/><Setter Property="FontSize" Value="12"/></Style></UniformGrid.Resources><TextBlock Text="保存时间"/><TextBlock Text="等级"/><TextBlock Text="灵蕴"/><TextBlock Text="累计经验"/><TextBlock Text="时长"/></UniformGrid>
+     <ListBox x:Name="HistoryGrid" MaxHeight="280" Style="{StaticResource RowList}" AutomationProperties.Name="保存记录"><ListBox.ItemTemplate><DataTemplate><UniformGrid Columns="5">
+      <UniformGrid.Resources><Style TargetType="TextBlock"><Setter Property="Padding" Value="5,7"/><Setter Property="FontSize" Value="12"/><Setter Property="TextWrapping" Value="Wrap"/></Style></UniformGrid.Resources>
+      <TextBlock Text="{Binding Time}"/><TextBlock Text="{Binding Level}"/><TextBlock Text="{Binding Will}"/><TextBlock Text="{Binding Experience}"/><TextBlock Text="{Binding Duration}"/>
+     </UniformGrid></DataTemplate></ListBox.ItemTemplate></ListBox>
+    </StackPanel></Border>
+   </Grid>
+  </ScrollViewer>
+  <Border Grid.Row="4" Background="#201C19" BorderBrush="#3A322C" BorderThickness="0,1,0,0" Padding="24,7">
+   <DockPanel><TextBlock x:Name="DirectoryLabel" Text="尚未选择" DockPanel.Dock="Right" Style="{StaticResource Caption}" MaxWidth="160" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="Notice" Style="{StaticResource Caption}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/></DockPanel>
+  </Border>
+ </Grid>
+</Window>
+
+

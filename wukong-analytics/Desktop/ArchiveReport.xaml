@@ -1,0 +1,108 @@
+<UserControl x:Class="Wukong.Desktop.ArchiveReport"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Foreground="{StaticResource Ink}" FontFamily="Microsoft YaHei UI">
+ <UserControl.Resources>
+  <Style x:Key="Section" TargetType="TextBlock"><Setter Property="FontSize" Value="21"/><Setter Property="FontWeight" Value="DemiBold"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource Caption}"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style x:Key="HeroCell" TargetType="Border"><Setter Property="Background" Value="#282320"/><Setter Property="BorderBrush" Value="#483D33"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Margin" Value="3,0"/><Setter Property="Padding" Value="6,9"/></Style>
+  <Style x:Key="Value" TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="FontFamily" Value="Georgia"/><Setter Property="FontSize" Value="30"/><Setter Property="MinHeight" Value="36"/><Setter Property="Foreground" Value="#F3E6CF"/></Style>
+  <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource Hint}"><Setter Property="HorizontalAlignment" Value="Center"/></Style>
+  <Style x:Key="GridOfThree" TargetType="ItemsControl"><Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></Setter.Value></Setter></Style>
+  <DataTemplate x:Key="SectionIcon">
+   <Border Width="32" Height="32" Background="#352B23" BorderBrush="#554333" BorderThickness="1" CornerRadius="3"
+           VerticalAlignment="Center" Margin="0,0,9,0">
+    <Path Data="{Binding}" Stroke="#DEC092" StrokeThickness="1.35" StrokeLineJoin="Round"
+          StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="21" Height="21"
+          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+   </Border>
+  </DataTemplate>
+ </UserControl.Resources>
+ <StackPanel>
+  <Border Background="#29241F" BorderBrush="#584B3C" BorderThickness="1">
+   <Grid Height="112" ClipToBounds="True">
+    <Rectangle Opacity="0.65"><Rectangle.Fill><ImageBrush ImageSource="/Wukong.Desktop;component/Assets/Pilgrimage.png" Stretch="UniformToFill" AlignmentY="Center"/></Rectangle.Fill></Rectangle>
+    <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#FC201D1B" Offset="0"/><GradientStop Color="#E8201D1B" Offset=".32"/><GradientStop Color="#57231E1A" Offset=".63"/><GradientStop Color="#C71B1615" Offset="1"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+    <Grid Margin="20,0"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <Border Width="61" Height="66" VerticalAlignment="Center" Margin="0,0,15,0" BorderBrush="#685846" BorderThickness="1"
+             Background="#551E1B19" ToolTip="悟空头像">
+      <Image Source="/Wukong.Desktop;component/Assets/WukongJournal.ico" Stretch="Uniform" AutomationProperties.Name="悟空手记图标"/>
+     </Border>
+     <StackPanel VerticalAlignment="Center" Grid.Column="1">
+      <TextBlock Text="黑神话 · 悟空" FontFamily="SimSun" FontWeight="Bold" FontSize="12" Foreground="#DDC08C"/>
+      <TextBlock x:Name="PlayerName" FontFamily="KaiTi, SimSun" FontWeight="Bold" FontSize="30" MaxWidth="450" TextTrimming="CharacterEllipsis" MinHeight="36" Margin="0,2,0,2" HorizontalAlignment="Left"/>
+      <StackPanel Orientation="Horizontal"><TextBlock Text="在路时长" Foreground="#C9BBA7"/><TextBlock x:Name="Duration" Foreground="#F4E9D4" Margin="9,0,0,0" FontWeight="SemiBold"/></StackPanel>
+     </StackPanel>
+     <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><TextBlock Text="平台 ID" Style="{StaticResource Hint}" Foreground="#E1D5C2"/><TextBlock x:Name="PlatformId" Foreground="#FFF0D5" Margin="8,0,0,0" VerticalAlignment="Center"/><Button x:Name="IdentityToggle" Click="ToggleIdentity" Padding="8,3" Margin="9,0,0,0" FontSize="11" AutomationProperties.Name="切换存档身份显示" Content="隐藏身份"/></StackPanel>
+      <TextBlock x:Name="SaveTime" Style="{StaticResource Hint}" Foreground="#E3D7C5" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+     </StackPanel>
+    </Grid>
+   </Grid>
+  </Border>
+  <UniformGrid Columns="3" Margin="-3,7,-3,0">
+   <Border Style="{StaticResource HeroCell}"><StackPanel><TextBlock x:Name="Level" Style="{StaticResource Value}"/><TextBlock Text="等级" Style="{StaticResource Label}"/></StackPanel></Border>
+   <Border Style="{StaticResource HeroCell}"><StackPanel><TextBlock x:Name="Cycle" Style="{StaticResource Value}"/><TextBlock Text="轮回数" Style="{StaticResource Label}"/></StackPanel></Border>
+   <Border Style="{StaticResource HeroCell}"><StackPanel><TextBlock x:Name="Will" Style="{StaticResource Value}"/><TextBlock Text="持有灵蕴" Style="{StaticResource Label}"/></StackPanel></Border>
+  </UniformGrid>
+  <Border Height="47" Margin="0,7,0,0" BorderBrush="#543730" BorderThickness="1">
+   <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#251E1C"/><GradientStop Color="#3B2522" Offset=".5"/><GradientStop Color="#251E1C" Offset="1"/></LinearGradientBrush></Border.Background>
+   <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
+    <Path Data="M0,6 L6,0 L12,6 L6,12 Z M3,6 L6,3 L9,6 L6,9 Z" Stroke="#C27766" StrokeThickness="1" VerticalAlignment="Center" Margin="0,0,10,0"/>
+    <TextBlock Text="累计死亡次数" Foreground="#E0B7A6" FontSize="15" VerticalAlignment="Center"/><TextBlock x:Name="DeathCount" Margin="9,0,0,0" Foreground="#F26356" FontSize="23"/>
+   </StackPanel>
+  </Border>
+  <DockPanel Margin="0,21,0,9"><TextBlock DockPanel.Dock="Right" Text="未核实的数据留空" Style="{StaticResource Hint}"/><StackPanel Orientation="Horizontal"><TextBlock Text="全收集进度" Style="{StaticResource Section}"/><TextBlock x:Name="CollectionTotal" Foreground="#DFBF88" FontSize="18" VerticalAlignment="Center" Margin="10,0,0,0"/></StackPanel></DockPanel>
+  <ItemsControl x:Name="Collections" Style="{StaticResource GridOfThree}" Margin="-3,0">
+   <ItemsControl.ItemTemplate><DataTemplate><Grid Height="43" Margin="3,3" ToolTip="{Binding Note}" Background="#292320">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Path Data="{Binding Icon}" Stroke="#DFC491" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="18" Height="18" VerticalAlignment="Center" Margin="14,0,10,0"/>
+    <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontWeight="DemiBold"/>
+    <TextBlock Grid.Column="2" Text="{Binding Amount}" Foreground="#EDD4A9" FontFamily="Georgia" FontSize="17" Margin="7,0,12,0" VerticalAlignment="Center"/>
+    <Grid Grid.ColumnSpan="3" Height="2" VerticalAlignment="Bottom" Visibility="{Binding BarVisibility}" Background="#493F35"><Grid.ColumnDefinitions><ColumnDefinition Width="{Binding Reached}"/><ColumnDefinition Width="{Binding Remainder}"/></Grid.ColumnDefinitions><Border Background="#BD9E6D"/></Grid>
+   </Grid></DataTemplate></ItemsControl.ItemTemplate>
+  </ItemsControl>
+  <Button x:Name="CollectionLink" Content="查看收集明细　⌄" HorizontalAlignment="Stretch" Padding="4,6" Margin="0,5,0,0" Click="ToggleCollection"/>
+  <Border x:Name="CollectionDetail" Visibility="Collapsed" Background="#211D1B" Padding="12,3">
+   <StackPanel><TextBlock Text="已收集且已核对中文名称的条目" Style="{StaticResource Hint}" Margin="0,7"/>
+    <ItemsControl x:Name="NamedItems"><ItemsControl.ItemTemplate><DataTemplate>
+     <DockPanel Margin="0,0,0,8"><TextBlock Text="{Binding Name}" Width="70" Foreground="#D9BA87"/><TextBlock Text="{Binding Detail}" TextWrapping="Wrap"/></DockPanel>
+    </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+   </StackPanel>
+  </Border>
+  <TextBlock Text="当前装备" Style="{StaticResource Section}" Margin="0,22,0,9"/>
+  <ItemsControl x:Name="GearSlots"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate>
+   <Border Background="#26211F" Margin="0,0,5,5" Padding="10,7" MinHeight="62" ToolTip="{Binding Detail}" BorderBrush="#4A4034" BorderThickness="0,0,0,1"><DockPanel><ContentControl Content="{Binding Icon}" ContentTemplate="{StaticResource SectionIcon}"/><StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Name}" Style="{StaticResource Hint}"/><TextBlock Text="{Binding Amount}" Foreground="#F1D7AB" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel></DockPanel></Border>
+  </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+  <StackPanel Orientation="Horizontal" Margin="0,18,0,9"><TextBlock Text="影神图" Style="{StaticResource Section}"/><TextBlock x:Name="JournalCount" Foreground="#DFBF88" FontSize="18" VerticalAlignment="Center" Margin="10,0,0,0"/></StackPanel>
+  <ItemsControl x:Name="PortraitGroups"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate>
+   <Border Background="#29231F" BorderBrush="#524537" BorderThickness="0,0,0,1" Margin="0,0,5,0" Height="66" Padding="12,6"><DockPanel><ContentControl Content="{Binding Icon}" ContentTemplate="{StaticResource SectionIcon}"/><StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Name}" Style="{StaticResource Hint}"/><TextBlock Text="{Binding Amount}" FontSize="20" Foreground="#E6CA9D" Margin="0,2,0,0"/></StackPanel></DockPanel></Border>
+  </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+  <StackPanel Orientation="Horizontal" Margin="0,22,0,9"><TextBlock Text="神通" Style="{StaticResource Section}"/><TextBlock x:Name="SpellTotal" Foreground="#DFBF88" FontSize="18" Margin="10,0,0,0" VerticalAlignment="Center"/></StackPanel>
+  <ItemsControl x:Name="Spells"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate>
+   <Border Background="#292320" Margin="0,0,5,0" Padding="12,8"><StackPanel><DockPanel><TextBlock Text="{Binding Amount}" DockPanel.Dock="Right" Foreground="#E8CB98"/><ContentControl Content="{Binding Icon}" ContentTemplate="{StaticResource SectionIcon}"/><TextBlock Text="{Binding Name}" FontWeight="DemiBold" VerticalAlignment="Center"/></DockPanel><TextBlock Text="{Binding Detail}" Foreground="#BBAE9D" FontSize="12" Margin="0,5,0,0" TextWrapping="Wrap"/></StackPanel></Border>
+  </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+  <DockPanel Margin="0,21,0,7"><ComboBox x:Name="MapJourney" DockPanel.Dock="Right" Width="168" DisplayMemberPath="Label" SelectionChanged="ChangeJourney" AutomationProperties.Name="探索周目"/><StackPanel Orientation="Horizontal">
+   <RadioButton x:Name="Shrines" Style="{StaticResource SlotTab}" Content="土地庙" FontSize="20" GroupName="Map" IsChecked="True" Checked="SelectMap"/>
+   <RadioButton x:Name="Meditations" Style="{StaticResource SlotTab}" Content="打坐点" FontSize="20" GroupName="Map" Checked="SelectMap"/>
+   <RadioButton x:Name="ChapterStatistics" Style="{StaticResource SlotTab}" Content="用时与死亡" FontSize="20" GroupName="Map" Checked="SelectMap"/>
+  </StackPanel></DockPanel>
+  <TextBlock x:Name="MapCount" Style="{StaticResource Hint}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+  <Border x:Name="JourneyTimeCard" Margin="0,0,0,8" Padding="12,7" Background="#28221E" Visibility="Collapsed">
+   <StackPanel>
+    <TextBlock x:Name="JourneyClearTime" Foreground="#E3C797" FontWeight="SemiBold" TextWrapping="Wrap"/>
+    <TextBlock x:Name="JourneyTimeEvidence" Style="{StaticResource Hint}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+   </StackPanel>
+  </Border>
+  <TextBlock x:Name="MeditationNote" Style="{StaticResource Hint}" Text="打坐点按该周目存档中已有的记录显示，包含继承的点位。" Margin="0,0,0,6" Visibility="Collapsed"/>
+  <TextBlock x:Name="ChapterStatisticsNote" Style="{StaticResource Hint}" Text="显示所选周目快照中的章节累计记录，含重返该章的活动。缺少记录的项目留空。" TextWrapping="Wrap" Margin="0,0,0,6" Visibility="Collapsed"/>
+  <Grid Background="#28221E" Height="32"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="120"/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+   <TextBlock Text="章回" Style="{StaticResource Hint}" Margin="12,0"/><TextBlock x:Name="ChapterValueHeader" Text="清单完成度" Grid.Column="1" Style="{StaticResource Hint}"/><TextBlock x:Name="ChapterCountHeader" Text="解锁数" Grid.Column="2" Style="{StaticResource Hint}"/></Grid>
+  <ItemsControl x:Name="Chapters"><ItemsControl.ItemTemplate><DataTemplate>
+   <Border BorderThickness="0,0,0,1" BorderBrush="#3F352D" Padding="0,9">
+    <Border.Style><Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding IsTotal}" Value="True"><Setter Property="Background" Value="#28221E"/><Setter Property="TextElement.FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers></Style></Border.Style>
+    <StackPanel><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="120"/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+    <StackPanel Margin="12,0"><TextBlock Text="{Binding Name}"/><TextBlock Text="{Binding Detail}" Foreground="#BDAE9A" FontSize="11" TextWrapping="Wrap" MaxWidth="650" HorizontalAlignment="Left"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding Detail}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></StackPanel><TextBlock Text="{Binding Percent}" Grid.Column="1" Foreground="#DEC291"/><TextBlock Text="{Binding Amount}" Grid.Column="2"/>
+   </Grid><Grid Margin="12,5,240,0" Height="2" Background="#463D35" Visibility="{Binding BarVisibility}"><Grid.ColumnDefinitions><ColumnDefinition Width="{Binding Reached}"/><ColumnDefinition Width="{Binding Remainder}"/></Grid.ColumnDefinitions><Border Background="#AA8E66"/></Grid></StackPanel></Border>
+  </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+ </StackPanel>
+</UserControl>

@@ -1,0 +1,48 @@
+# 构建、发布和测试产物
+/work/
+/outputs/
+bin/
+obj/
+TestResults/
+artifacts/
+*.binlog
+*.log
+*.tmp
+*_wpftmp.csproj
+
+# 编辑器和本地开发配置
+.vs/
+.idea/
+/.vscode/
+__pycache__/
+*.py[cod]
+.venv/
+*.user
+*.suo
+.env
+.env.*
+!.env.example
+!.env.sample
+/nuget.config.local
+appsettings.Local.json
+
+# 凭据和私钥
+.aws/
+.ssh/
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa*
+id_ed25519*
+secrets.json
+
+# 游戏存档、本地统计和默认命名的导出图片
+SaveGames/
+SaveGamesBackup/
+results/
+*.sav
+*.sqlite3
+*.sqlite3-*
+desktop-directory.txt
+*-存档总览-*.png

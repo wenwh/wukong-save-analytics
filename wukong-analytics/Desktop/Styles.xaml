@@ -1,0 +1,48 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Ink" Color="#EEE7DB"/>
+  <SolidColorBrush x:Key="Muted" Color="#B8AB9C"/>
+  <SolidColorBrush x:Key="Line" Color="#473C33"/>
+  <SolidColorBrush x:Key="Paper" Color="#191615"/>
+  <SolidColorBrush x:Key="Accent" Color="#C88E68"/>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="15,9"/>
+   <Setter Property="Background" Value="#302823"/><Setter Property="Foreground" Value="{StaticResource Ink}"/>
+   <Setter Property="BorderBrush" Value="#594D40"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Frame" CornerRadius="2" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".84"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".67"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value=".5"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="#26211E"/><Setter Property="BorderBrush" Value="{StaticResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="2"/><Setter Property="Padding" Value="17,12"/></Style>
+  <Style x:Key="Number" TargetType="TextBlock"><Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei UI"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="27"/><Setter Property="Margin" Value="0,5,0,4"/></Style>
+  <Style x:Key="Caption" TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{StaticResource Muted}"/></Style>
+  <Style x:Key="Heading" TargetType="TextBlock"><Setter Property="FontFamily" Value="KaiTi, SimSun"/><Setter Property="FontSize" Value="24"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+   <Style x:Key="StatCell" TargetType="Border"><Setter Property="Background" Value="#26211E"/><Setter Property="Margin" Value="0,0,5,0"/><Setter Property="Padding" Value="22,9,10,11"/><Setter Property="BorderBrush" Value="#655B45"/><Setter Property="BorderThickness" Value="0,1,1,0"/></Style>
+  <Style x:Key="StatLabel" TargetType="TextBlock"><Setter Property="Foreground" Value="#E1D0AA"/><Setter Property="FontSize" Value="12"/></Style>
+  <Style x:Key="StatDetail" TargetType="TextBlock"><Setter Property="Foreground" Value="#CCC4AF"/><Setter Property="FontSize" Value="11"/></Style>
+  <Style x:Key="HeroNumber" TargetType="TextBlock"><Setter Property="FontFamily" Value="Georgia"/><Setter Property="FontSize" Value="29"/><Setter Property="Foreground" Value="#FFF3D3"/><Setter Property="Margin" Value="0,2,0,3"/></Style>
+  <Style x:Key="RowList" TargetType="ListBox"><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/><Setter Property="ItemContainerStyle"><Setter.Value><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="0"/><Setter Property="BorderThickness" Value="0"/></Style></Setter.Value></Setter></Style>
+  <Style TargetType="ComboBoxItem"><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="Background" Value="#302924"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border x:Name="Cell" Background="{TemplateBinding Background}" Padding="8,5"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Cell" Property="Background" Value="#574536"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+  <Style TargetType="ComboBox"><Setter Property="Foreground" Value="#ECE5DA"/><Setter Property="Background" Value="#29231F"/><Setter Property="Padding" Value="8,5"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox"><Grid>
+    <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"><ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="#2B2521" BorderBrush="#55483A" BorderThickness="1" CornerRadius="2"><Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Data="M0,0 L4,4 L8,0" Stroke="#D2B78C" StrokeThickness="1.4"/></Border></ControlTemplate></ToggleButton.Template></ToggleButton>
+    <ContentPresenter Margin="10,5,26,5" VerticalAlignment="Center" IsHitTestVisible="False"
+                      Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                      ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+    <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False"><Border Padding="3" Background="#302924" BorderBrush="#635442" BorderThickness="1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"><ScrollViewer MaxHeight="280"><ItemsPresenter/></ScrollViewer></Border></Popup>
+   </Grid></ControlTemplate></Setter.Value></Setter>
+  </Style>
+   <Style x:Key="SlotTab" TargetType="RadioButton">
+   <Setter Property="Foreground" Value="#B5AA9B"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton"><Border x:Name="Mark" Background="Transparent" Padding="1,8" Margin="0,0,22,0" BorderThickness="0,0,0,2" BorderBrush="Transparent"><ContentPresenter/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="#F2E0BE"/><Setter Property="FontWeight" Value="Bold"/><Setter TargetName="Mark" Property="BorderBrush" Value="#CCAD7D"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Mark" Property="Background" Value="#483B2F"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+</ResourceDictionary>
+

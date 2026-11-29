@@ -1,0 +1,41 @@
+<UserControl x:Class="Wukong.Desktop.ChallengeReport"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Foreground="{StaticResource Ink}" FontFamily="Microsoft YaHei UI">
+ <UserControl.Resources>
+  <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource Caption}"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+ </UserControl.Resources>
+ <StackPanel>
+  <DockPanel Margin="0,0,0,8"><TextBlock x:Name="ChallengeSummary" DockPanel.Dock="Right" Style="{StaticResource Hint}"/><StackPanel Orientation="Horizontal">
+   <RadioButton x:Name="RefightTab" Content="复战" Style="{StaticResource SlotTab}" FontSize="20" GroupName="Challenge" IsChecked="True" Checked="SelectChallenge"/>
+   <RadioButton x:Name="ContinuousTab" Content="连战" Style="{StaticResource SlotTab}" FontSize="20" GroupName="Challenge" Checked="SelectChallenge"/>
+  </StackPanel></DockPanel>
+  <TextBlock Text="用时来自已保存战绩。每场死亡次数暂无存档记录。" Style="{StaticResource Hint}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+  <ItemsControl x:Name="ChallengeList">
+   <ItemsControl.GroupStyle><GroupStyle><GroupStyle.HeaderTemplate><DataTemplate>
+    <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="DemiBold" Foreground="#E3C797" Margin="0,14,0,8"/>
+   </DataTemplate></GroupStyle.HeaderTemplate></GroupStyle></ItemsControl.GroupStyle>
+   <ItemsControl.ItemTemplate><DataTemplate>
+   <Border Margin="0,0,0,5" Padding="12,8" Background="#28221E"><StackPanel>
+    <TextBlock Text="{Binding Title}" FontWeight="DemiBold" Foreground="#E3C797"/>
+    <TextBlock Text="{Binding Description}" TextWrapping="Wrap">
+     <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+      <Style.Triggers><DataTrigger Binding="{Binding Description}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+     </Style></TextBlock.Style>
+    </TextBlock>
+    <ItemsControl ItemsSource="{Binding Difficulties}">
+     <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+     <ItemsControl.ItemTemplate><DataTemplate>
+      <Border Background="#342B24" Padding="8,5" Margin="0,6,6,2"><StackPanel>
+       <TextBlock Text="{Binding Name}" FontWeight="DemiBold" Foreground="#E3C797"/>
+       <TextBlock Text="{Binding Attempts}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+       <TextBlock Text="{Binding Fastest}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+      </StackPanel></Border>
+     </DataTemplate></ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <ItemsControl ItemsSource="{Binding Battles}"><ItemsControl.ItemTemplate><DataTemplate>
+     <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="#D5CBC0" Margin="0,4,0,0"/>
+    </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+   </StackPanel></Border>
+  </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+ </StackPanel>
+</UserControl>
