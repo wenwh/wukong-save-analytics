@@ -2,6 +2,24 @@
 
 《黑神话：悟空》WeGame 版的 Windows 个人存档统计工具，可查看角色成长、收集进度、周目与章节统计，以及复战和连战战绩。存档只读，所有数据在本机处理。
 
+[**下载 v0.0.2 · Windows x64 便携版**](https://github.com/wenwh/wukong-save-analytics/releases/download/v0.0.2/wukong-save-analytics-v0.0.2-win-x64.zip)　·　[版本说明与校验值](https://github.com/wenwh/wukong-save-analytics/releases/tag/v0.0.2)　·　[历史版本](https://github.com/wenwh/wukong-save-analytics/releases)
+
+## 快速开始
+
+1. 完整解压 `wukong-save-analytics-v0.0.2-win-x64.zip` 到游戏存档目录之外的可写文件夹。便携版自带 .NET 10 运行时。
+2. 双击 **悟空手记.exe**。程序会自动扫描存档，找不到时点击「选择目录」，选中游戏的 `SaveGames` 文件夹。
+3. 在「当前存档」中切换角色。点击「立即扫描」更新一次，或点击「开启监听」持续记录游戏保存时的变化。
+
+**从旧版升级**　先退出旧版，将新版解压到新目录。首次启动前，把旧版的 `results` 文件夹复制到新版 `悟空手记.exe` 旁边，即可继续查看原有历史记录。
+
+## v0.0.2 更新
+
+- **复战与连战**新增进度条。复战按章回并排展示行者、入圣、齐天三档难度的挑战次数与最快用时，连战按组展示通关状态、挑战次数和最快整组用时。
+- **战绩明细**可展开或收起。点击「战绩」查看单场用时、总伤害、最高单次伤害与承伤。按钮上的数字表示存档保留的战绩条数，无法据此推算累计胜场。
+- **界面显示**修复了存档总览和导出图片中「悟」字头像模糊的问题，调整了窄窗口下的导航间距和主页面滚动条样式。
+
+最快用时取自已保存的战绩。复战中，某档难度没有统计条目时，挑战次数显示「—」。有条目且计数为零时显示「0 次」。
+
 ## 主要功能
 
 - 查看角色等级、灵蕴、经验和游戏时长，按存档槽位浏览成长趋势与保存记录。
@@ -28,17 +46,9 @@
 
 ![连战记录，展示通关状态、整组最快用时和展开的战绩明细](docs/screenshots/continuous.png)
 
-## 快速运行
-
-1. 有 Windows x64 便携包时，完整解压到可写目录，双击「悟空手记.exe」。便携包自带 .NET 运行时。
-2. 应用启动后会扫描存档。若自动发现失败，用「选择目录」选取游戏的 SaveGames 目录。
-3. 在「当前存档」切换角色槽位。使用「立即扫描」读取一次，或点击「开启监听」持续更新。
-
-没有便携包时，可按下文从源码构建。命令行支持扫描单份存档或指定目录，也支持查询历史记录。完整示例见[运行与测试](wukong-analytics/README.md)。
-
 ## 从源码构建
 
-在 Windows 上安装 .NET 10 SDK，从仓库根目录运行以下 PowerShell 命令。
+在 Windows 上安装 .NET 10 SDK，从仓库根目录运行以下 PowerShell 命令。扫描单份存档、监听目录和查询历史的命令行示例见[运行与测试](wukong-analytics/README.md)。
 
 ~~~powershell
 dotnet build wukong-analytics/Desktop/Wukong.Desktop.csproj -c Release

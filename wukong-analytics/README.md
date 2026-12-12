@@ -4,7 +4,7 @@
 
 ## 使用 Windows 运行包
 
-以下说明适用于已组装的便携包；仓库只提供源码和启动脚本，不包含运行时或发布包。仅复制 portable 目录无法运行：启动器需要同级 runtime/dotnet.exe 和 app/Wukong.Analytics.dll 及其构建依赖。源码构建的桌面入口名为 Wukong.Desktop.exe。
+从 [GitHub Releases](https://github.com/wenwh/wukong-save-analytics/releases/latest) 下载文件名以 `-win-x64.zip` 结尾的便携包。GitHub 自动生成的源码压缩包不含运行时。便携包内的命令行启动器依赖同级 `runtime/dotnet.exe` 和 `app/Wukong.Analytics.dll`。源码构建的桌面入口名为 `Wukong.Desktop.exe`。
 
 点击窗口顶部的版本号可查看程序自带的更新记录。命令行也可用 `wukong.cmd --version` 查看版本号。
 
@@ -14,6 +14,10 @@
 4. 点击「开启监听」持续记录游戏保存，再次点击或关闭窗口即可停止。「立即扫描」用于单次更新。旧版用户可将原来的 results 文件夹复制到新程序旁边，继续使用原有历史。
 
 在「存档总览」点击「导出图片」，选择要保存的位置即可获得整页 PNG，包括滚动区域。导出保留当前选中的周目、已展开的明细和身份显示状态。
+
+在「复战 / 连战」中切换模式。复战按章回和难度比较挑战次数与用时，连战按组查看通关状态和最快整组用时。页头进度条分别显示有战绩的对手占比和已通关的组数占比，分母取自当前存档列出的对手或连战组总数。
+
+有单场记录时，点击右侧「战绩」可展开或收起明细。按钮上的数字表示已保存的战绩条数。仅凭挑战次数和战绩条数无法还原累计胜场。
 
 命令行入口仍可使用：双击 report.cmd 查看中文摘要，watch.cmd 持续监听，Ctrl+C 停止。
 
@@ -50,8 +54,13 @@ dotnet run --project Desktop/Wukong.Desktop.csproj -c Release --no-build
 dotnet build Wukong.Analytics.csproj -c Release
 dotnet run -c Release --no-build -- --once
 python tests/integration.py dotnet bin/Release/net10.0/Wukong.Analytics.dll
-dotnet run --project tests/DesktopSmoke/DesktopSmoke.csproj -c Release
 ./smoke-test.ps1
+~~~
+
+桌面冒烟测试需要指定合成存档、预期等级和预览图路径。下面的示例假设已在仓库根目录的 `work/` 下准备好等级为 38 的 `demo.sav`。样本需包含道具、装备和打坐点，加入复战与连战记录还可验证明细展开和收起。
+
+~~~powershell
+dotnet run --project tests/DesktopSmoke/DesktopSmoke.csproj -c Release -- ../work/demo.sav 38 ../work/preview.png
 ~~~
 
 端到端测试使用 Python 标准库构造合成存档，验证实时分段写入、防抖、重命名替换、跨进程去重、旧占位结果升级、JSON 恢复、按游戏时间计算差值，以及损坏文件或更换角色时的行为。真实样本另与独立读取结果逐字段核对。
