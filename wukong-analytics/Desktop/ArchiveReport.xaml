@@ -25,7 +25,8 @@
     <Grid Margin="20,0"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Width="61" Height="66" VerticalAlignment="Center" Margin="0,0,15,0" BorderBrush="#685846" BorderThickness="1"
              Background="#551E1B19" ToolTip="悟空头像">
-      <Image Source="/Wukong.Desktop;component/Assets/WukongJournal.ico" Stretch="Uniform" AutomationProperties.Name="悟空手记图标"/>
+      <Image x:Name="Avatar" Source="/Wukong.Desktop;component/Assets/WukongJournal.ico" Stretch="Uniform"
+             RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="悟空手记图标"/>
      </Border>
      <StackPanel VerticalAlignment="Center" Grid.Column="1">
       <TextBlock Text="黑神话 · 悟空" FontFamily="SimSun" FontWeight="Bold" FontSize="12" Foreground="#DDC08C"/>

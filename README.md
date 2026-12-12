@@ -22,7 +22,11 @@
 
 ### 复战记录
 
-![复战记录，展示各难度的演示挑战次数和最快用时](docs/screenshots/challenges.png)
+![复战记录，按章回对比行者、入圣、齐天的挑战次数和最快用时](docs/screenshots/challenges.png)
+
+### 连战记录
+
+![连战记录，展示通关状态、整组最快用时和展开的战绩明细](docs/screenshots/continuous.png)
 
 ## 快速运行
 

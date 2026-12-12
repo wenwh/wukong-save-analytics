@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -17,6 +18,8 @@ internal static class Smoke
     {
         if (args.Length is not (3 or 4 or 7))
             throw new ArgumentException("sample.sav expected-level preview.png [first-journey.sav [earliest-first-journey.sav before-clear.sav after-clear.sav]]");
+        // Keep off-screen captures usable when Windows has put the monitor to sleep.
+        AppContext.SetSwitch("Switch.System.Windows.Media.ShouldRenderEvenWhenNoDisplayDevicesAreAvailable", true);
         var app = new Application();
         app.Resources = new ResourceDictionary { Source = new Uri("/Wukong.Desktop;component/Styles.xaml", UriKind.Relative) };
         var frame = new DispatcherFrame();
@@ -57,12 +60,11 @@ internal static class Smoke
                 .ToDictionary(c => c.GetProperty("difficulty").GetInt64(), c => c.GetProperty("count").GetInt64());
             for (int i = 0; i < levels.Length; i++)
             {
-                var expectedCount = counts.TryGetValue(i + 1, out var count) ? $"总次数 {count:N0} 次" : "总次数 —";
+                long? expectedCount = counts.TryGetValue(i + 1, out var count) ? count : null;
                 var fastest = best.Where(b => b.GetProperty("difficulty").ValueKind == JsonValueKind.Number &&
                     b.GetProperty("difficulty").GetInt64() == i + 1 && b.GetProperty("seconds").ValueKind == JsonValueKind.Number)
                     .Select(b => (double?)b.GetProperty("seconds").GetDouble()).Min();
-                var expectedTime = fastest is double time ? $"最快 {time:0.00} 秒" : "最快 —";
-                if (row.Difficulties[i] != new RefightDifficultyRow(levels[i], expectedCount, expectedTime))
+                if (row.Difficulties[i] != new RefightDifficultyRow(levels[i], expectedCount, fastest))
                     throw new Exception("Refight difficulty statistics differ from save.");
             }
             if (row.Battles.Length != best.Length) throw new Exception("Refight battle records are missing.");
@@ -74,8 +76,38 @@ internal static class Smoke
                 long? difficulty = field.ValueKind == JsonValueKind.Number ? field.GetInt64() : null;
                 var label = difficulty is >= 1 and <= 3 ? levels[(int)difficulty.Value - 1] :
                     difficulty > 0 ? $"难度 {difficulty}" : "难度未记录";
-                if (!line.Split("　·　").Contains(label)) throw new Exception("Missing battle difficulty label.");
+                if (line.Difficulty != label) throw new Exception("Missing battle difficulty label.");
             }
+        }
+    }
+
+    private static void CheckBattleDetails(ItemsControl list)
+    {
+        list.UpdateLayout();
+        var rows = list.Items.Cast<ChallengeRow>().Where(row => row.Battles.Length > 0).ToArray();
+        var buttons = Descendants<ToggleButton>(list).Where(b => b.Name == "DetailsToggle" && b.IsVisible).ToArray();
+        if (!buttons.Select(b => b.DataContext).SequenceEqual(rows))
+            throw new Exception("Only challenges with saved battles should offer details.");
+        if (rows.Length == 0) return;
+
+        var toggle = buttons[0];
+        toggle.IsChecked = true;
+        list.UpdateLayout();
+        var details = Descendants<ItemsControl>(list).Single(c => c.ItemsSource == rows[0].Battles);
+        if (!details.IsVisible || !Descendants<TextBlock>(details).Any(t => t.Text == rows[0].Battles[0].Label))
+            throw new Exception("Expanding a challenge did not show the saved battles.");
+        toggle.IsChecked = false;
+        list.UpdateLayout();
+        if (details.IsVisible) throw new Exception("Battle details did not collapse.");
+    }
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T item) yield return item;
+            foreach (var nested in Descendants<T>(child)) yield return nested;
         }
     }
 
@@ -163,6 +195,9 @@ internal static class Smoke
             if (saveLocation.Visibility != Visibility.Visible || saveDirectory.Text != saves || !saveDirectory.IsReadOnly)
                 throw new Exception("Current save directory is missing or incorrect.");
             if (ReportControl<TextBlock>("Level").Text != args[1] || grid.Items.Count != 1) throw new Exception("Incorrect role data.");
+            var avatar = ReportControl<Image>("Avatar").Source as BitmapSource;
+            if (avatar is not { PixelWidth: >= 256, PixelHeight: >= 256 })
+                throw new Exception($"Expected a high-resolution overview avatar, got {avatar?.PixelWidth}×{avatar?.PixelHeight}.");
             Click(ReportControl<Button>("CollectionLink"));
             if (ReportControl<Border>("CollectionDetail").Visibility != Visibility.Visible ||
                 ReportControl<ItemsControl>("NamedItems").Items.Count != 12) throw new Exception("Collection details failed.");
@@ -253,17 +288,29 @@ internal static class Smoke
             challengesTab.IsChecked = true;
             if (!challengeReport.IsVisible || report.IsVisible || export.IsVisible)
                 throw new Exception("Challenge tab did not open independently of the overview.");
-            CheckRefights(ChallengeControl<ItemsControl>("ChallengeList"), extra.GetProperty("refights"));
+            var challengeList = ChallengeControl<ItemsControl>("ChallengeList");
+            CheckRefights(challengeList, extra.GetProperty("refights"));
+            CheckBattleDetails(challengeList);
+            ChallengeControl<RadioButton>("ContinuousTab").IsChecked = true;
+            CheckBattleDetails(challengeList);
             if (extra.GetProperty("continuousFights") is { ValueKind: JsonValueKind.Array } gauntlets)
             {
                 string[] names = ["三虎", "四僧", "四渎龙神", "六健将", "蛰虫始振", "万样骁凶", "心猿", "梅山故人", "六根一性"];
-                ChallengeControl<RadioButton>("ContinuousTab").IsChecked = true;
                 var expectedNames = gauntlets.EnumerateArray().Select(g => g.GetProperty("id").GetInt64()).Order()
                     .Select(id => id is >= 1 and <= 9 ? names[(int)id - 1] : $"连战组 {id}");
-                var actualNames = ChallengeControl<ItemsControl>("ChallengeList").Items.Cast<ChallengeRow>().Select(row => row.Title);
+                var actualNames = challengeList.Items.Cast<ChallengeRow>().Select(row => row.Title);
                 if (!actualNames.SequenceEqual(expectedNames)) throw new Exception("Gauntlet titles do not match the game group IDs.");
-                ChallengeControl<RadioButton>("RefightTab").IsChecked = true;
+                foreach (var (row, group) in challengeList.Items.Cast<ChallengeRow>().Zip(gauntlets.EnumerateArray().OrderBy(g => g.GetProperty("id").GetInt64())))
+                {
+                    var best = group.GetProperty("best");
+                    var fastest = best.EnumerateArray().Select(b => b.GetProperty("seconds").Deserialize<double?>()).Min();
+                    var attempts = group.GetProperty("count").Deserialize<long?>();
+                    if (row.Group != new ContinuousStats(group.GetProperty("passed").GetBoolean(), attempts, fastest) ||
+                        row.Battles.Length != best.GetArrayLength() || row.Battles.Any(b => b.Difficulty != null))
+                        throw new Exception("Continuous battle statistics differ from the save.");
+                }
             }
+            ChallengeControl<RadioButton>("RefightTab").IsChecked = true;
             overview.IsChecked = true;
             if (challengeReport.IsVisible || !report.IsVisible || !export.IsVisible)
                 throw new Exception("Overview did not restore its independent export.");
@@ -337,6 +384,9 @@ internal static class Smoke
             window.UpdateLayout();
             double scrollPosition = pageScroll.VerticalOffset;
             var exported = report.CaptureImage();
+            var corner = new byte[4];
+            exported.CopyPixels(new Int32Rect(1, 1, 1, 1), corner, 4, 0);
+            if (corner[3] == 0) throw new Exception("Overview export rendered a transparent background.");
             if (scrollPosition <= 0 || exported.PixelHeight <= pageScroll.ViewportHeight * exported.DpiY / 96 ||
                 pageScroll.VerticalOffset != scrollPosition)
                 throw new Exception("Overview export did not capture the full scrollable page.");
@@ -397,16 +447,9 @@ internal static class Smoke
     private static void CheckLabel(FrameworkElement control, string expected)
     {
         control.UpdateLayout();
-        var labels = ReadText(control).ToArray();
+        var labels = Descendants<TextBlock>(control).Select(t => t.Text).ToArray();
         if (!labels.SequenceEqual(new[] { expected }))
             throw new Exception($"Expected rendered label [{expected}], found [{string.Join(" | ", labels)}].");
-
-        static IEnumerable<string> ReadText(DependencyObject visual)
-        {
-            if (visual is TextBlock text) { yield return text.Text; yield break; }
-            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(visual); i++)
-                foreach (var label in ReadText(VisualTreeHelper.GetChild(visual, i))) yield return label;
-        }
     }
 }
 

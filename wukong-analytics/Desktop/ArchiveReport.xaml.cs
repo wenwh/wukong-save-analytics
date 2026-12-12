@@ -78,6 +78,9 @@ public partial class ArchiveReport : UserControl
     public ArchiveReport()
     {
         InitializeComponent();
+        // WPF defaults to the first ICO frame (16×16). Use the largest for both display and export.
+        if (Avatar.Source is BitmapFrame { Decoder: IconBitmapDecoder icon })
+            Avatar.Source = icon.Frames.MaxBy(frame => frame.PixelWidth);
         Show(null);
     }
 
